@@ -57,7 +57,8 @@ class PostCrudTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('Add New Post')
-            ->assertSee('Save Post')
+            ->assertSee('Save')
+            ->assertDontSee('Save Post')
             ->assertSee('News');
     }
 
@@ -72,7 +73,9 @@ class PostCrudTest extends TestCase
             ->set('title', 'Announcements')
             ->set('text', 'Post text')
             ->call('store')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('Post created successfully.');
 
         $this->assertDatabaseHas((new Post)->getTable(), [
             'category_id' => $category->id,
@@ -94,6 +97,61 @@ class PostCrudTest extends TestCase
             ->assertDontSee('Release Notes');
     }
 
+    public function test_posts_can_be_filtered_by_category_and_searched(): void
+    {
+        $user = User::factory()->create();
+        $category = Category::factory()->create();
+        Post::factory()->create(['category_id' => $category->id, 'title' => 'Selected Report']);
+        Post::factory()->create(['category_id' => $category->id, 'title' => 'Selected Notes']);
+        Post::factory()->create(['title' => 'Other Report']);
+
+        Livewire::actingAs($user)
+            ->test('posts.index')
+            ->set('categoryFilter', (string) $category->id)
+            ->assertSee('Selected Report')
+            ->assertSee('Selected Notes')
+            ->assertDontSee('Other Report')
+            ->set('search', 'Report')
+            ->assertSee('Selected Report')
+            ->assertDontSee('Selected Notes')
+            ->assertDontSee('Other Report')
+            ->set('categoryFilter', '')
+            ->assertSee('Selected Report')
+            ->assertSee('Other Report')
+            ->call('resetForm')
+            ->assertSet('categoryFilter', '');
+    }
+
+    public function test_category_filter_resets_pagination_and_survives_form_reset(): void
+    {
+        $user = User::factory()->create();
+        $category = Category::factory()->create();
+        Post::factory()->count(11)->create();
+        Post::factory()->create(['category_id' => $category->id, 'title' => 'Filtered Post']);
+
+        Livewire::actingAs($user)
+            ->test('posts.index')
+            ->call('setPage', 2)
+            ->set('categoryFilter', (string) $category->id)
+            ->assertSet('paginators.page', 1)
+            ->assertSee('Filtered Post')
+            ->call('resetForm')
+            ->assertSet('categoryFilter', (string) $category->id);
+    }
+
+    public function test_category_without_posts_shows_empty_results(): void
+    {
+        $user = User::factory()->create();
+        $category = Category::factory()->create();
+        Post::factory()->create(['title' => 'Unrelated Post']);
+
+        Livewire::actingAs($user)
+            ->test('posts.index')
+            ->set('categoryFilter', (string) $category->id)
+            ->assertSee('No posts yet.')
+            ->assertDontSee('Unrelated Post');
+    }
+
     public function test_post_can_be_created_from_full_page_form(): void
     {
         $user = User::factory()->create();
@@ -106,6 +164,10 @@ class PostCrudTest extends TestCase
             ->set('text', 'Full page text')
             ->call('store')
             ->assertRedirect(route('posts.index'));
+
+        $this->get(route('posts.index'))
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('Post created successfully.');
 
         $this->assertDatabaseHas((new Post)->getTable(), [
             'category_id' => $category->id,
@@ -131,7 +193,9 @@ class PostCrudTest extends TestCase
             ->set('title', 'Updated Title')
             ->set('text', 'Updated text')
             ->call('update')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('Post updated successfully.');
 
         $this->assertDatabaseHas((new Post)->getTable(), [
             'id' => $post->id,

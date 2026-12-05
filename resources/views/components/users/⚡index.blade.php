@@ -264,20 +264,12 @@ new class extends Component {
         </div>
 
         <button type="button" x-on:click="$wire.resetForm().then(() => $dispatch('open-modal', 'user-create'))"
-            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-600/20">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
-            </svg>
+            class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-600/20">
             Add New
         </button>
     </div>
 
-    @if (session('status'))
-        <div
-            class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-            {{ session('status') }}
-        </div>
-    @endif
+    <x-ui.success-alert :message="session('status')" />
 
     @if (session('error'))
         <div
@@ -532,7 +524,7 @@ new class extends Component {
                 </button>
                 <button type="submit"
                     class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-600/20">
-                    Save Changes
+                    Update
                 </button>
             </div>
         </form>
@@ -564,9 +556,6 @@ new class extends Component {
                 <label for="user_photo" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Photo</label>
                 <input id="user_photo" type="file" wire:model="photo" accept="image/*"
                     class="block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-900 outline-none transition file:mr-4 file:border-0 file:bg-gray-100 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:file:bg-gray-800 dark:file:text-gray-200 dark:hover:file:bg-gray-700 dark:focus:border-blue-500">
-                <div wire:loading wire:target="photo" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                    Preparing preview...
-                </div>
                 @error('photo')
                     <p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
                 @enderror

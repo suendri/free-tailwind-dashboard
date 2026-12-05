@@ -1,7 +1,9 @@
 import collapse from '@alpinejs/collapse';
+import searchableSelect from './searchable-select';
 import { Alpine, Livewire } from '../../vendor/livewire/livewire/dist/livewire.esm';
 
 Alpine.plugin(collapse);
+Alpine.data('searchableSelect', searchableSelect);
 
 async function renderPostsYearChart() {
     const chartElement = document.querySelector('[data-posts-year-chart]');

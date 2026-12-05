@@ -76,17 +76,12 @@ new class extends Component
         <form wire:submit="store" class="space-y-5">
             <div>
                 <label for="category_id" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
-                <select
-                    id="category_id"
-                    wire:model="categoryId"
-                    autofocus
-                    class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-blue-500"
-                >
+                <x-ui.searchable-select id="category_id" wire:model="categoryId" placeholder="Select category" search-placeholder="Search categories...">
                     <option value="">Select category</option>
                     @foreach ($this->categoryOptions as $category)
                         <option value="{{ $category->id }}">{{ $category->name }}</option>
                     @endforeach
-                </select>
+                </x-ui.searchable-select>
                 @error('categoryId')
                     <p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
                 @enderror
@@ -125,7 +120,7 @@ new class extends Component
                     Cancel
                 </a>
                 <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-600/20">
-                    Save Post
+                    Save
                 </button>
             </div>
         </form>

@@ -8,11 +8,11 @@
             Akun registrasi otomatis masuk sebagai operator. Admin dapat mengubah role melalui menu Users setelah akun dibuat.
         </p>
         <div class="mt-8 grid gap-3">
-            <div class="rounded-lg border border-sky-200 bg-white/70 p-4 shadow-sm dark:border-white/10 dark:bg-white/5">
+            <div class="rounded-lg border border-sky-200 bg-white/70 p-4 dark:border-white/10 dark:bg-white/5">
                 <p class="text-sm font-semibold">Default aman</p>
                 <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-gray-400">Registrasi publik tidak langsung mendapat akses admin.</p>
             </div>
-            <div class="rounded-lg border border-sky-200 bg-white/70 p-4 shadow-sm dark:border-white/10 dark:bg-white/5">
+            <div class="rounded-lg border border-sky-200 bg-white/70 p-4 dark:border-white/10 dark:bg-white/5">
                 <p class="text-sm font-semibold">Siap digunakan</p>
                 <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-gray-400">Setelah registrasi, pengguna wajib memverifikasi alamat email sebelum membuka dashboard.</p>
             </div>

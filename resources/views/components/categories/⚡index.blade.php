@@ -132,20 +132,13 @@ new class extends Component
         <button
             type="button"
             x-on:click="$wire.resetForm().then(() => $dispatch('open-modal', 'category-create'))"
-            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-600/20"
+            class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-600/20"
         >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
-            </svg>
             Add New
         </button>
     </div>
 
-    @if (session('status'))
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-            {{ session('status') }}
-        </div>
-    @endif
+    <x-ui.success-alert :message="session('status')" />
 
     @if (session('error'))
         <div class="rounded-lg border border-rose-300 bg-rose-100 px-4 py-3 text-sm font-medium text-rose-800 dark:border-rose-500 dark:bg-rose-900 dark:text-rose-100">

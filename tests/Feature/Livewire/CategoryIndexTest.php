@@ -51,7 +51,8 @@ class CategoryIndexTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('Add New Category')
-            ->assertSee('Save Category');
+            ->assertSee('Save')
+            ->assertDontSee('Save Category');
     }
 
     public function test_category_can_be_created(): void
@@ -62,7 +63,9 @@ class CategoryIndexTest extends TestCase
             ->test('categories.index')
             ->set('name', 'Announcements')
             ->call('store')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('Category created successfully.');
 
         $this->assertDatabaseHas((new Category)->getTable(), [
             'name' => 'Announcements',
@@ -103,6 +106,10 @@ class CategoryIndexTest extends TestCase
             ->call('store')
             ->assertRedirect(route('categories.index'));
 
+        $this->get(route('categories.index'))
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('Category created successfully.');
+
         $this->assertDatabaseHas((new Category)->getTable(), [
             'name' => 'Full Page Category',
         ]);
@@ -118,7 +125,9 @@ class CategoryIndexTest extends TestCase
             ->call('startEdit', $category->id)
             ->set('name', 'Updated Name')
             ->call('update')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('Category updated successfully.');
 
         $this->assertDatabaseHas((new Category)->getTable(), [
             'id' => $category->id,

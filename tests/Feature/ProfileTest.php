@@ -68,6 +68,10 @@ class ProfileTest extends TestCase
             ->assertHasNoErrors()
             ->assertRedirect(route('profile.index'));
 
+        $this->get(route('profile.index'))
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('Profile updated successfully.');
+
         $user->refresh();
 
         $this->assertSame('Updated Name', $user->name);
@@ -105,6 +109,10 @@ class ProfileTest extends TestCase
         $response
             ->assertRedirect(route('profile.index'))
             ->assertSessionHas('status', 'password-updated');
+
+        $this->get(route('profile.index'))
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('Password updated successfully.');
 
         $this->assertTrue(Hash::check('new-password', $user->fresh()->password));
     }
@@ -157,10 +165,15 @@ class ProfileTest extends TestCase
         $user = User::factory()->create(['photo' => $oldPhoto]);
         $photo = UploadedFile::fake()->image('profile.png', 640, 320)->size(500);
 
-        Livewire::actingAs($user)
+        $component = Livewire::actingAs($user)
             ->test('profile.index')
             ->set('photo', $photo)
-            ->call('save')
+            ->assertDontSee('Preparing preview...');
+
+        $this->assertSame($oldPhoto, $user->fresh()->photo);
+        $this->assertFileExists($uploadPath.DIRECTORY_SEPARATOR.$oldPhoto);
+
+        $component->call('save')
             ->assertHasNoErrors()
             ->assertRedirect(route('profile.index'));
 

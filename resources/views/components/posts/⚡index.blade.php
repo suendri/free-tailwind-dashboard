@@ -21,6 +21,8 @@ new class extends Component
 
     public string $search = '';
 
+    public string $categoryFilter = '';
+
     public ?int $editingPostId = null;
 
     /**
@@ -52,6 +54,7 @@ new class extends Component
     {
         return Post::query()
             ->with('category:id,name')
+            ->when($this->categoryFilter !== '', fn ($query) => $query->where('category_id', $this->categoryFilter))
             ->when($this->search !== '', function ($query): void {
                 $query->where(function ($query): void {
                     $query
@@ -65,6 +68,11 @@ new class extends Component
     }
 
     public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedCategoryFilter(): void
     {
         $this->resetPage();
     }
@@ -140,35 +148,39 @@ new class extends Component
     class="space-y-6"
 >
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div class="relative w-full sm:max-w-xs">
-            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" />
-            </svg>
-            <input
-                type="search"
-                wire:model.live.debounce.300ms="search"
-                class="block w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-blue-500"
-                placeholder="Search posts"
-            >
+        <div class="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="w-full sm:max-w-xs">
+                <x-ui.searchable-select id="post-category-filter" wire:model.live="categoryFilter" placeholder="All categories" search-placeholder="Search categories...">
+                    <option value="">All categories</option>
+                    @foreach ($this->categoryOptions as $category)
+                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                    @endforeach
+                </x-ui.searchable-select>
+            </div>
+            <div class="relative w-full sm:max-w-xs">
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" />
+                </svg>
+                <input
+                    type="search"
+                    wire:model.live.debounce.300ms="search"
+                    class="block w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-blue-500"
+                    placeholder="Search posts"
+                    aria-label="Search posts"
+                >
+            </div>
         </div>
 
         <button
             type="button"
             x-on:click="$wire.resetForm().then(() => $dispatch('open-modal', 'post-create'))"
-            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-600/20"
+            class="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-600/20"
         >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
-            </svg>
             Add New
         </button>
     </div>
 
-    @if (session('status'))
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-            {{ session('status') }}
-        </div>
-    @endif
+    <x-ui.success-alert :message="session('status')" />
 
     <section class="overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
         <div class="overflow-x-auto">
@@ -246,16 +258,12 @@ new class extends Component
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <label for="create_category_id" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
-                    <select
-                        id="create_category_id"
-                        wire:model="categoryId"
-                        class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-blue-500"
-                    >
+                    <x-ui.searchable-select id="create_category_id" wire:model="categoryId" placeholder="Select category" search-placeholder="Search categories...">
                         <option value="">Select category</option>
                         @foreach ($this->categoryOptions as $category)
                             <option value="{{ $category->id }}">{{ $category->name }}</option>
                         @endforeach
-                    </select>
+                    </x-ui.searchable-select>
                     @error('categoryId')
                         <p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
                     @enderror
@@ -306,16 +314,12 @@ new class extends Component
             <div class="grid gap-5 sm:grid-cols-2">
                 <div>
                     <label for="edit_category_id" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
-                    <select
-                        id="edit_category_id"
-                        wire:model="categoryId"
-                        class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-blue-500"
-                    >
+                    <x-ui.searchable-select id="edit_category_id" wire:model="categoryId" placeholder="Select category" search-placeholder="Search categories...">
                         <option value="">Select category</option>
                         @foreach ($this->categoryOptions as $category)
                             <option value="{{ $category->id }}">{{ $category->name }}</option>
                         @endforeach
-                    </select>
+                    </x-ui.searchable-select>
                     @error('categoryId')
                         <p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
                     @enderror

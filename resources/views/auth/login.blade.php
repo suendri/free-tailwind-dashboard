@@ -1,22 +1,12 @@
 <x-layouts.auth title="Login">
     <x-slot:aside>
-        <p class="mb-4 text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-300">Admin workspace</p>
+        <p class="mb-4 text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-300">Laravel 13 FLT workspace</p>
         <h1 class="text-4xl font-semibold leading-tight tracking-tight">
-            Masuk dan lanjutkan pengelolaan konten dengan cepat.
+            Free Tailwind Dashboard
         </h1>
         <p class="mt-5 text-sm leading-6 text-slate-600 dark:text-gray-300">
-            Dashboard ini menyatukan kategori, posts, dan users dalam alur kerja yang rapi untuk admin dan operator.
+            Kelola kategori, posts, dan users dalam satu dashboard dengan sidebar responsif dan dukungan mode gelap.
         </p>
-        <div class="mt-8 grid gap-3">
-            <div class="rounded-lg border border-sky-200 bg-white/70 p-4 shadow-sm dark:border-white/10 dark:bg-white/5">
-                <p class="text-sm font-semibold">Akses terkontrol</p>
-                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-gray-400">Role admin dan operator menjaga menu tetap sesuai tanggung jawab akun.</p>
-            </div>
-            <div class="rounded-lg border border-sky-200 bg-white/70 p-4 shadow-sm dark:border-white/10 dark:bg-white/5">
-                <p class="text-sm font-semibold">CRUD siap pakai</p>
-                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-gray-400">Kelola data utama melalui tabel, modal, dan konfirmasi aksi yang konsisten.</p>
-            </div>
-        </div>
     </x-slot:aside>
 
     <div class="mb-8">

@@ -71,11 +71,7 @@ new class extends Component {
 ?>
 
 <div class="max-w-4xl space-y-6">
-    @if (session('status') && session('status') !== 'password-updated')
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-            {{ session('status') }}
-        </div>
-    @endif
+    <x-ui.success-alert :message="session('status') === 'password-updated' ? 'Password updated successfully.' : session('status')" />
 
     <form wire:submit="save" class="overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
         <div class="border-b border-gray-200 px-6 py-5 dark:border-gray-800">
@@ -105,9 +101,6 @@ new class extends Component {
                     <label for="profile_photo" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Photo</label>
                     <input id="profile_photo" type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp"
                         class="block w-full rounded-lg border border-gray-300 bg-white text-sm text-gray-900 outline-none transition file:mr-4 file:border-0 file:bg-gray-100 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:file:bg-gray-800 dark:file:text-gray-200 dark:hover:file:bg-gray-700 dark:focus:border-blue-500">
-                    <div wire:loading wire:target="photo" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                        Preparing preview...
-                    </div>
                     @error('photo')
                         <p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
                     @enderror
@@ -149,11 +142,6 @@ new class extends Component {
         </div>
 
         <div class="space-y-5 p-6">
-            @if (session('status') === 'password-updated')
-                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
-                    Password updated successfully.
-                </div>
-            @endif
 
             <div>
                 <label for="current_password" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Current password</label>

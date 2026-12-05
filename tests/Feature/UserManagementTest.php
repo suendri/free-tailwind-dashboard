@@ -73,7 +73,9 @@ class UserManagementTest extends TestCase
             ->set('passwordConfirmation', 'password123')
             ->set('role', 'admin')
             ->call('store')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('User created successfully.');
 
         $user = User::query()->where('email', 'new-admin@example.test')->firstOrFail();
 
@@ -99,20 +101,31 @@ class UserManagementTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $operator = User::factory()->create(['role' => 'operator', 'photo' => null]);
-        $photo = UploadedFile::fake()->image('avatar.jpg', 640, 640);
+        $photo = UploadedFile::fake()->image('avatar.png', 640, 480);
 
-        Livewire::actingAs($admin)
+        $component = Livewire::actingAs($admin)
             ->test('users.index')
             ->call('openPhotoModal', $operator->id)
             ->set('photo', $photo)
-            ->call('savePhoto')
-            ->assertHasNoErrors();
+            ->assertDontSee('Preparing preview...');
+
+        $this->assertNull($operator->fresh()->photo);
+
+        $component->call('savePhoto')
+            ->assertHasNoErrors()
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('User photo updated successfully.');
 
         $operator->refresh();
 
         $this->assertNotNull($operator->photo);
         $this->assertStringEndsWith('.jpg', $operator->photo);
         $this->assertTrue(File::exists(public_path('uploads/user/'.$operator->photo)));
+
+        $imageDetails = getimagesize(public_path('uploads/user/'.$operator->photo));
+        $this->assertSame(320, $imageDetails[0]);
+        $this->assertSame(320, $imageDetails[1]);
+        $this->assertSame('image/jpeg', $imageDetails['mime']);
 
         File::delete(public_path('uploads/user/'.$operator->photo));
     }
@@ -131,7 +144,9 @@ class UserManagementTest extends TestCase
             ->set('passwordConfirmation', 'newpassword')
             ->set('role', 'admin')
             ->call('update')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('role="alertdialog"', false)
+            ->assertSee('User updated successfully.');
 
         $operator->refresh();
 
