@@ -120,14 +120,41 @@ class UserManagementTest extends TestCase
 
         $this->assertNotNull($operator->photo);
         $this->assertStringEndsWith('.jpg', $operator->photo);
-        $this->assertTrue(File::exists(public_path('uploads/user/'.$operator->photo)));
+        $this->assertTrue(File::exists(storage_path('app/private/user/'.$operator->photo)));
 
-        $imageDetails = getimagesize(public_path('uploads/user/'.$operator->photo));
+        $imageDetails = getimagesize(storage_path('app/private/user/'.$operator->photo));
         $this->assertSame(320, $imageDetails[0]);
         $this->assertSame(320, $imageDetails[1]);
         $this->assertSame('image/jpeg', $imageDetails['mime']);
 
-        File::delete(public_path('uploads/user/'.$operator->photo));
+        File::delete(storage_path('app/private/user/'.$operator->photo));
+    }
+
+    public function test_updating_own_photo_notifies_sidebar_and_dashboard_uses_new_private_url(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'photo' => null]);
+
+        $component = Livewire::actingAs($admin)
+            ->test('users.index')
+            ->call('openPhotoModal', $admin->id)
+            ->set('photo', UploadedFile::fake()->image('self.png', 500, 400))
+            ->call('savePhoto')
+            ->assertHasNoErrors();
+
+        $admin->refresh();
+        $url = route('users.photo', ['photo' => $admin->photo]);
+
+        try {
+            $component->assertDispatched('user-photo-updated', userId: $admin->id, url: $url);
+            $this->get(route('dashboard'))
+                ->assertOk()
+                ->assertSee('user-photo-updated.window', false)
+                ->assertSee($admin->photo)
+                ->assertDontSee('uploads/user/', false);
+            $this->get($url)->assertOk();
+        } finally {
+            File::delete(storage_path('app/private/user/'.$admin->photo));
+        }
     }
 
     public function test_admin_email_change_requires_user_to_verify_the_new_email(): void

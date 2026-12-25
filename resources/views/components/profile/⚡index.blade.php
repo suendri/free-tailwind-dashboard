@@ -56,7 +56,7 @@ new class extends Component {
 
     public function photoUrl(): ?string
     {
-        return $this->user()->photo ? asset('uploads/user/'.$this->user()->photo) : null;
+        return $this->user()->photo ? route('users.photo', ['photo' => $this->user()->photo]) : null;
     }
 
     private function user(): User

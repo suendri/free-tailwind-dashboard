@@ -157,7 +157,7 @@ class ProfileTest extends TestCase
 
     public function test_user_can_upload_square_profile_photo_and_old_photo_is_deleted(): void
     {
-        $uploadPath = public_path('uploads/user');
+        $uploadPath = storage_path('app/private/user');
         $oldPhoto = 'old-profile-photo.jpg';
         File::ensureDirectoryExists($uploadPath);
         File::put($uploadPath.DIRECTORY_SEPARATOR.$oldPhoto, 'old photo');
@@ -185,6 +185,12 @@ class ProfileTest extends TestCase
         $this->assertFileExists($savedPhotoPath);
         $this->assertFileDoesNotExist($uploadPath.DIRECTORY_SEPARATOR.$oldPhoto);
         $this->assertSame([320, 320], array_slice(getimagesize($savedPhotoPath), 0, 2));
+
+        $this->get(route('profile.index'))
+            ->assertOk()
+            ->assertSee($user->photo)
+            ->assertDontSee('uploads/user/', false);
+        $this->get(route('users.photo', ['photo' => $user->photo]))->assertOk();
 
         File::delete($savedPhotoPath);
     }

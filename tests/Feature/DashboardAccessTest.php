@@ -47,4 +47,31 @@ class DashboardAccessTest extends TestCase
 
         $response->assertRedirect(route('verification.notice'));
     }
+
+    public function test_sidebar_avatar_owns_its_photo_state_and_update_listener(): void
+    {
+        $user = User::factory()->create(['photo' => 'sidebar-photo.jpg']);
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+
+        $document = new \DOMDocument;
+        $previousErrorSetting = libxml_use_internal_errors(true);
+
+        try {
+            $document->loadHTML($response->getContent());
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousErrorSetting);
+        }
+
+        $xpath = new \DOMXPath($document);
+        $avatar = $xpath->query('//*[@data-sidebar-avatar]')->item(0);
+
+        $this->assertInstanceOf(\DOMElement::class, $avatar);
+        $this->assertStringContainsString('sidebar-photo.jpg', $avatar->getAttribute('x-data'));
+        $this->assertStringContainsString('photoUrl', $avatar->getAttribute('x-data'));
+        $this->assertStringContainsString('photoUrl = $event.detail.url', $avatar->getAttribute('x-on:user-photo-updated.window'));
+        $this->assertSame(1, $xpath->query('.//img[@*[name()=":src"]="photoUrl"]', $avatar)->length);
+    }
 }

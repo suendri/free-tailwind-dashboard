@@ -124,7 +124,7 @@ new class extends Component {
 
     public function photoUrl(?string $photo): ?string
     {
-        return $photo ? asset('uploads/user/' . $photo) : null;
+        return $photo ? route('users.photo', ['photo' => $photo]) : null;
     }
 
     public function resetForm(): void
@@ -244,6 +244,7 @@ new class extends Component {
 
         $this->photo = null;
         $this->photoUserPhoto = $fileName;
+        $this->dispatch('user-photo-updated', userId: $user->id, url: $this->photoUrl($fileName));
         $this->dispatch('close-modal', name: 'user-photo');
         session()->flash('status', 'User photo updated successfully.');
     }

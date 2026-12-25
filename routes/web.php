@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\UserPhotoController;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\User;
@@ -7,6 +8,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'auth.login')->middleware('guest')->name('home');
 Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::get('/user-photos/{photo}', UserPhotoController::class)
+        ->where('photo', '[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)')
+        ->name('users.photo');
+
     Route::get('/dashboard', function () {
         $year = now()->year;
         $monthlyPostCounts = Post::query()

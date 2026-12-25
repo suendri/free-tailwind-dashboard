@@ -95,7 +95,9 @@ Daftarkan akun melalui halaman Registrasi. Akun baru mendapat role operator. Unt
 
 Pengaturan bawaan `MAIL_MAILER=log` menulis email verifikasi dan reset password ke `storage/logs/laravel.log`. Gunakan konfigurasi SMTP atau layanan email untuk mengirim email sungguhan.
 
-Foto pengguna disimpan di `public/uploads/user`. Folder tersebut harus dapat ditulis oleh aplikasi. Foto lama dihapus setelah foto pengganti berhasil disimpan.
+Foto pengguna disimpan di `storage/app/private/user` dan ditampilkan melalui route yang memerlukan login serta membatasi akses ke pemilik foto atau admin. Foto lama dihapus setelah foto pengganti berhasil disimpan.
+
+Untuk instalasi lama, pindahkan foto secara manual dari `public/uploads/user` ke `storage/app/private/user` dengan mempertahankan nama file.
 
 ## Pengujian
 

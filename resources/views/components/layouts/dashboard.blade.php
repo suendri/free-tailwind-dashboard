@@ -32,7 +32,7 @@
         $currentUser = auth()->user();
         $currentUserName = $currentUser?->name ?? 'Admin';
         $currentUserEmail = $currentUser?->email ?? 'admin@app.com';
-        $currentUserPhoto = $currentUser?->photo ? asset('uploads/user/'.$currentUser->photo) : null;
+        $currentUserPhoto = $currentUser?->photo ? route('users.photo', ['photo' => $currentUser->photo]) : null;
         $currentUserNameWords = collect(preg_split('/\s+/', trim($currentUserName)) ?: [])->filter()->values();
 
         $currentUserInitials = $currentUserNameWords->count() === 1
@@ -221,14 +221,15 @@
 
                 <div class="border-t border-gray-200 p-2 dark:border-gray-800">
                     <div class="flex items-center gap-3 px-3 py-2">
-                        <div
+                        <div data-sidebar-avatar x-data="{ photoUrl: @js($currentUserPhoto) }"
+                            x-on:user-photo-updated.window="if ($event.detail.userId === @js($currentUser?->id)) photoUrl = $event.detail.url"
                             class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded bg-blue-100 text-sm font-semibold text-blue-600 dark:bg-blue-950 dark:text-blue-400">
-                            @if ($currentUserPhoto)
-                                <img src="{{ $currentUserPhoto }}" alt="{{ $currentUserName }}"
-                                    class="h-full w-full object-cover">
-                            @else
-                                {{ $currentUserInitials }}
-                            @endif
+                            <template x-if="photoUrl">
+                                <img :src="photoUrl" alt="{{ $currentUserName }}" class="h-full w-full object-cover">
+                            </template>
+                            <template x-if="!photoUrl">
+                                <span>{{ $currentUserInitials }}</span>
+                            </template>
                         </div>
                         <div x-show="open" x-transition:enter="transition-opacity duration-300 ease-in-out"
                             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
