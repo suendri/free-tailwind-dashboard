@@ -1,19 +1,17 @@
-<x-layouts.auth title="Login">
+<x-layouts.auth title="Free Tailwind Dashboard" :login-layout="true">
     <x-slot:aside>
-        <p class="mb-4 text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-300">Laravel 13 FLT workspace</p>
-        <h1 class="text-4xl font-semibold leading-tight tracking-tight">
-            Free Tailwind Dashboard
-        </h1>
-        <p class="mt-5 text-sm leading-6 text-slate-600 dark:text-gray-300">
-            Kelola kategori, posts, dan users dalam satu dashboard dengan sidebar responsif dan dukungan mode gelap.
+        <p class="max-w-sm text-4xl font-semibold leading-tight tracking-tight lg:text-5xl">
+            Kelola konten dari satu dashboard
+        </p>
+        <p class="mt-5 max-w-xs text-base leading-relaxed text-slate-300">
+            Kelola kategori, post, dan pengguna dari satu tempat.
         </p>
     </x-slot:aside>
 
     <div class="mb-8">
-        <p class="text-sm font-medium text-blue-600 dark:text-blue-400">Login akun</p>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-gray-950 dark:text-white">Masuk ke dashboard</h1>
+        <h1 class="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">Masuk ke dashboard</h1>
         <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Gunakan email dan password akun yang sudah terdaftar.
+            Gunakan email dan kata sandi akun yang sudah terdaftar.
         </p>
     </div>
 
@@ -23,7 +21,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-5">
+    <form method="POST" action="{{ route('login') }}" class="space-y-5 pb-4">
         @csrf
 
         <div>
@@ -36,8 +34,7 @@
                 required
                 autofocus
                 autocomplete="email"
-                class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-blue-500"
-                placeholder="admin@example.com"
+                class="block w-full rounded-xl border border-gray-300 bg-slate-50 px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-indigo-400"
             >
             @error('email')
                 <p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
@@ -45,11 +42,11 @@
         </div>
 
         <div>
-            <div class="mb-2 flex items-center justify-between">
-                <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
+            <div class="mb-2 flex items-center justify-between gap-2">
+                <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Kata sandi</label>
                 @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
-                        Lupa password?
+                    <a href="{{ route('password.request') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
+                        Lupa kata sandi?
                     </a>
                 @endif
             </div>
@@ -59,8 +56,7 @@
                 type="password"
                 required
                 autocomplete="current-password"
-                class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-blue-500"
-                placeholder="Password akun"
+                class="block w-full rounded-xl border border-gray-300 bg-slate-50 px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:border-indigo-400"
             >
             @error('password')
                 <p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p>
@@ -72,20 +68,20 @@
                 name="remember"
                 type="checkbox"
                 value="1"
-                class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-600 dark:border-gray-700 dark:bg-gray-950"
+                class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:border-gray-700 dark:bg-gray-950"
                 @checked(old('remember'))
             >
-            Ingat sesi login
+            Ingat saya
         </label>
 
-        <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-600/20">
+        <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-600/20">
             Masuk
         </button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+    <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
         Belum punya akun?
-        <a href="{{ route('register') }}" class="font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+        <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
             Daftar akun baru
         </a>
     </p>

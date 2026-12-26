@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -97,10 +98,13 @@ class UserManagementTest extends TestCase
             ->assertDontSee('Hidden Operator');
     }
 
-    public function test_admin_can_upload_user_photo(): void
+    public function test_admin_can_replace_user_photo_and_remove_previous_file(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $operator = User::factory()->create(['role' => 'operator', 'photo' => null]);
+        $disk = Storage::fake('local');
+        $oldPhoto = 'previous-user-photo.jpg';
+        $disk->put('user/'.$oldPhoto, 'previous photo');
+        $operator = User::factory()->create(['role' => 'operator', 'photo' => $oldPhoto]);
         $photo = UploadedFile::fake()->image('avatar.png', 640, 480);
 
         $component = Livewire::actingAs($admin)
@@ -109,7 +113,8 @@ class UserManagementTest extends TestCase
             ->set('photo', $photo)
             ->assertDontSee('Preparing preview...');
 
-        $this->assertNull($operator->fresh()->photo);
+        $this->assertSame($oldPhoto, $operator->fresh()->photo);
+        $disk->assertExists('user/'.$oldPhoto);
 
         $component->call('savePhoto')
             ->assertHasNoErrors()
@@ -120,14 +125,13 @@ class UserManagementTest extends TestCase
 
         $this->assertNotNull($operator->photo);
         $this->assertStringEndsWith('.jpg', $operator->photo);
-        $this->assertTrue(File::exists(storage_path('app/private/user/'.$operator->photo)));
+        $disk->assertExists('user/'.$operator->photo);
+        $disk->assertMissing('user/'.$oldPhoto);
 
-        $imageDetails = getimagesize(storage_path('app/private/user/'.$operator->photo));
+        $imageDetails = getimagesize($disk->path('user/'.$operator->photo));
         $this->assertSame(320, $imageDetails[0]);
         $this->assertSame(320, $imageDetails[1]);
         $this->assertSame('image/jpeg', $imageDetails['mime']);
-
-        File::delete(storage_path('app/private/user/'.$operator->photo));
     }
 
     public function test_updating_own_photo_notifies_sidebar_and_dashboard_uses_new_private_url(): void

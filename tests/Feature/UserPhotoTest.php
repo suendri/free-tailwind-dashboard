@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Users\SaveUserPhoto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -36,5 +38,34 @@ class UserPhotoTest extends TestCase
         $this->get(route('users.photo', ['photo' => 'orphan.jpg']))->assertNotFound();
         $this->get('/user-photos/.env')->assertNotFound();
         $this->get('/user-photos/..%2F.env')->assertNotFound();
+    }
+
+    public function test_replacement_removes_current_photo_even_with_stale_user_data(): void
+    {
+        $disk = Storage::fake('local');
+        $user = User::factory()->create(['photo' => 'original.jpg']);
+        $staleUser = $user->fresh();
+        $disk->put('user/original.jpg', 'original photo');
+        $saveUserPhoto = app(SaveUserPhoto::class);
+
+        $intermediatePhoto = $saveUserPhoto->execute($user, UploadedFile::fake()->image('first.jpg'));
+        $latestPhoto = $saveUserPhoto->execute($staleUser, UploadedFile::fake()->image('second.jpg'));
+
+        $disk->assertMissing(['user/original.jpg', 'user/'.$intermediatePhoto]);
+        $disk->assertExists('user/'.$latestPhoto);
+        $this->assertSame($latestPhoto, $user->fresh()->photo);
+    }
+
+    public function test_replacement_keeps_a_photo_still_used_by_a_soft_deleted_user(): void
+    {
+        $disk = Storage::fake('local');
+        $user = User::factory()->create(['photo' => 'shared.jpg']);
+        User::factory()->create(['photo' => 'shared.jpg'])->delete();
+        $disk->put('user/shared.jpg', 'shared photo');
+
+        $newPhoto = app(SaveUserPhoto::class)->execute($user, UploadedFile::fake()->image('replacement.jpg'));
+
+        $disk->assertExists(['user/shared.jpg', 'user/'.$newPhoto]);
+        $this->assertSame($newPhoto, $user->fresh()->photo);
     }
 }

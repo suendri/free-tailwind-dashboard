@@ -19,7 +19,7 @@ class SaveUserPhoto
         $disk = Storage::disk('local');
         $fileName = Str::uuid().'.jpg';
         $targetPath = 'user/'.$fileName;
-        $previousPhoto = $user->photo;
+        $connection = $user->getConnection();
 
         $manager = new ImageManager(new GdDriver);
         $image = $manager
@@ -32,15 +32,39 @@ class SaveUserPhoto
         }
 
         try {
-            $user->update(['photo' => $fileName]);
+            $previousPhoto = $connection->transaction(function () use ($user, $fileName): ?string {
+                $currentUser = $user->newQuery()->lockForUpdate()->findOrFail($user->getKey());
+                $previousPhoto = $currentUser->photo;
+
+                if (! $currentUser->update(['photo' => $fileName])) {
+                    throw new RuntimeException('Could not update user photo reference.');
+                }
+
+                return $previousPhoto;
+            });
         } catch (Throwable $exception) {
             $disk->delete($targetPath);
 
             throw $exception;
         }
 
-        if ($previousPhoto !== null) {
-            $disk->delete('user/'.basename($previousPhoto));
+        $user->photo = $fileName;
+        $user->syncOriginalAttribute('photo');
+
+        if (filled($previousPhoto)) {
+            $connection->afterCommit(function () use ($disk, $user, $previousPhoto): void {
+                $previousFileName = basename($previousPhoto);
+
+                if ($user->newQuery()->withTrashed()->whereIn('photo', [$previousPhoto, $previousFileName])->exists()) {
+                    return;
+                }
+
+                $path = 'user/'.$previousFileName;
+
+                if (! $disk->delete($path)) {
+                    report(new RuntimeException("Could not delete previous user photo at {$path}."));
+                }
+            });
         }
 
         return $fileName;
